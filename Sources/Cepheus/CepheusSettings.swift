@@ -8,92 +8,75 @@
 import SwiftUI
 
 public struct CepheusSettingsView: View {
-  public let CepheusVersion = "4.0.1"
-  public init() {}
-  @AppStorage("CepheusLocalizedByKeyboardLanguage") var CepheusLocalizedByKeyboardLanguage = true
-  @AppStorage("CepheusRecentUsedEmojiCollectionsAllowed") var CepheusRecentUsedEmojiCollectionsAllowed = true
-  @AppStorage("CepheusSaveWhenDismissed") var CepheusSaveWhenDismissed = false
-  public var body: some View {
-    if #available(watchOS 10.0, *) {
-      Group {
+    public let CepheusVersion = "5.0.0"
+    public init() {}
+    @AppStorage(ChoiceMemory.key) private var remember = ChoiceMemory.initial
+    @AppStorage("CepheusSaveWhenDismissed") private var save = false
+
+    public var body: some View {
         List {
-          Group {
-            HStack {
-              Spacer()
-              VStack(alignment: .center) {
-                Text(String("Cepheus"))
-                  .bold()
-                  .font(.title2)
-                Group {
-                  Text(String("By Serene Garden"))
-                  Text(String(CepheusVersion))
-                    .monospaced()
-                }
-                //        .foregroundStyle(.secondary)
-                .font(.caption)
-              }
-              Spacer()
+            VStack {
+                Text(verbatim: "Cepheus").font(.title2.bold())
+                Text(verbatim: "By Serene Garden")
+                Text(verbatim: CepheusVersion).monospacedDigit()
             }
-          }
-          .listRowBackground(Rectangle().opacity(0).frame(height: 0))
-          //        Form {
-          Section {
-            Toggle(isOn: $CepheusLocalizedByKeyboardLanguage, label: {
-              CepheusLabel(localizedStringKey: "Cepheus.about.settings.localize-according-to-keyboard", labelIcon: "textformat.superscript", labelIconIsSymbol: true)
-            })
-            Toggle(isOn: $CepheusRecentUsedEmojiCollectionsAllowed, label: {
-              CepheusLabel(localizedStringKey: "Cepheus.about.settings.allow-recent-emojis-collections", labelIcon: "clock", labelIconIsSymbol: true)
-            })
-            Toggle(isOn: $CepheusSaveWhenDismissed, label: {
-              CepheusLabel(localizedStringKey: "Cepheus.about.settings.save-edits-when-dismiss", labelIcon: "square.and.arrow.down", labelIconIsSymbol: true)
-            })
-          }
-          Section {
-            NavigationLink(destination: {
-              CepheusCreditView()
-            }, label: {
-              HStack {
-                Image(systemName: "fleuron")
-                  .font(.system(size: 20))
-                  .foregroundStyle(.tint)
-                  .fontDesign(.rounded)
-                VStack(alignment: .leading) {
-                  Text(String(localized: "Cepheus.about.credits", bundle: Bundle.module))
+            .font(.caption)
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear)
+            Section {
+                Toggle(isOn: Binding(get: { remember }, set: { enabled in
+                    if enabled { remember = true }
+                    else { ChoiceMemory.disable(in: .standard) }
+                })) {
+                    CepheusLabel(key: "Keyboard.remember", icon: "clock")
                 }
-              }
-            })
-          }
+            } footer: {
+                Text("Keyboard.remember.footer", bundle: .module)
+            }
+            Toggle(isOn: $save) {
+                CepheusLabel(key: "Cepheus.about.settings.save-edits-when-dismiss", icon: "square.and.arrow.down")
+            }
+            NavigationLink { CepheusCreditView() } label: {
+                CepheusLabel(key: "Cepheus.about.credits", icon: "fleuron")
+            }
         }
-      }
     }
-  }
+}
+
+struct CepheusLabel: View {
+    let key: LocalizedStringKey
+    let icon: String
+
+    var body: some View {
+        Label { Text(key, bundle: .module) } icon: { Image(systemName: icon).foregroundStyle(.tint) }
+    }
 }
 
 public struct CepheusCreditView: View {
-  public init(CaptainLogLinkIsDisplaying: Bool = false) {
-    self.CaptainLogLinkIsDisplaying = CaptainLogLinkIsDisplaying
-  }
-  @State var CaptainLogLinkIsDisplaying = false
-  public var body: some View {
-    List {
-      Section(content: {
-        Text(String("ThreeManager785"))
-        Text(String("WindowsMEMZ"))
-        VStack(alignment: .leading) {
-          Text(String("CaptainLog"))
-          if CaptainLogLinkIsDisplaying {
-            Text(String("转自船长日志, 本文链接地址: http://www.cslog.cn/Content/word-frequency-list-of-chinese/"))
-              .font(.footnote)
-              .foregroundStyle(.secondary)
-          }
-        }
-        .onTapGesture {
-          CaptainLogLinkIsDisplaying.toggle()
-        }
-      }, footer: {
-        Text(String("https://github.com/Serene-Garden/Cepheus"))
-      })
-    }
-  }
-}
+    @State private var showsSource: Bool
 
+    public init(CaptainLogLinkIsDisplaying: Bool = false) {
+        _showsSource = State(initialValue: CaptainLogLinkIsDisplaying)
+    }
+
+    public var body: some View {
+        List {
+            Section {
+                Text(verbatim: "ThreeManager785")
+                Text(verbatim: "WindowsMEMZ")
+                Button { showsSource.toggle() } label: {
+                    VStack(alignment: .leading) {
+                        Text(verbatim: "CaptainLog")
+                        if showsSource {
+                            Text(verbatim: "转自船长日志, 本文链接地址: http://www.cslog.cn/Content/word-frequency-list-of-chinese/")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } footer: {
+                Text(verbatim: "https://github.com/Serene-Garden/Cepheus")
+            }
+        }
+    }
+}

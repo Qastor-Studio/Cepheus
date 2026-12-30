@@ -1,0 +1,24 @@
+# Rime dictionary: wubi86
+# encoding: utf-8
+#
+# Changelog
+# Gong Chen <chen.sst@gmail.com>
+#     - Convert to Rime dictionary format.
+# Yu Yuwei <acevery@gmail.com>
+#     - Use original level 1 and 2 JianMa.
+# Yu Yuwei <acevery@gmail.com>
+#     - Update to Jidian 6, provided by Chen Xing
+# Yu Yuwei <acevery@gmail.com>
+#     - Add freqs from google.
+#     - Fix punctuation freqs
+# Chen Xing <cxcxcxcx@gmail.com>
+#     - Convert from JidianWubi table
+#
+# Original table author
+# Wozy <wozy.in@gmail.com>
+
+Wubi86.tsv is a separate LGPL-3.0 data table derived from Rime wubi86 v0.7.
+Source: https://github.com/rime/rime-wubi/blob/master/wubi86.dict.yaml
+Modified by Cepheus in 2026: extract and rank codes and candidates, remove duplicates,
+and store in editable tab-separated format. See Tools/generate.py and the
+accompanying GPL-3.0.txt and LGPL-3.0.txt. No warranty is provided.

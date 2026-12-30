@@ -1,5 +1,4 @@
 // swift-tools-version: 5.7
-// The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
 
@@ -7,24 +6,32 @@ let package = Package(
     name: "Cepheus",
     defaultLocalization: "en",
     platforms: [
-      .watchOS(.v9)
+        .watchOS(.v9)
     ],
     products: [
-        // Products define the executables and libraries a package produces, making them visible to other packages.
         .library(
             name: "Cepheus",
             targets: ["Cepheus"]),
     ],
     targets: [
-        // Targets are the basic building blocks of a package, defining a module or a test suite.
-        // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "Cepheus",
             resources: [
                 .process("Resources/Localizable.xcstrings"),
                 .copy("Resources/EmojiDictionary.plist"),
+                .copy("Resources/Notices"),
+                .copy("Resources/Phrases.tsv"),
+                .copy("Resources/FlyWords.tsv"),
+                .copy("Resources/Japanese.tsv"),
+                .copy("Resources/Wubi86.tsv"),
+                .copy("Resources/Flypy.tsv"),
+                .copy("Resources/Traditional.tsv"),
+                .copy("Resources/Zhuyin.tsv"),
+                .copy("Resources/Cangjie.tsv"),
+                .copy("Resources/Quick.tsv"),
                 .copy("Resources/PinyinDictionary.plist")
             ]
         ),
+        .testTarget(name: "CepheusTests", dependencies: ["Cepheus"]),
     ]
 )

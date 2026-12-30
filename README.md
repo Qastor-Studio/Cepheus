@@ -1,140 +1,83 @@
 # Cepheus
-A powerful watchOS full-keyboard.
 
-![:name](https://count.getloli.com/get/@Garden785-Cepheus?theme=rule34)
+A SwiftUI keyboard for watchOS 9 and later. The keyboard and all 16 input methods work offline.
 
-As the release of Apple Watch Series 7, full-keyboard seems to be quite useless. But old series such as Series 5 or SEs are still unable to type freely.
+## Usage
 
-We developed Cepheus, allowing all users to type with a full-keyboard.
+Add the Cepheus Swift package to your watch app and link its library product.
 
-## Features
-- Basics
-  - Able to enter Latin letters, Arabic letters and symbols.
-  - Elegant interface makes Cepheus beauty while still useful.
-  - Supports Shift & Caps Lock key which allows capital letters to be typed in.
-- Emojis
-  - Review in lists that helps preview to be quick.
-  - Review in groups and subgroups helps users to find the emoji simply.
-  - Recent Usage are collected and can be easily accessed.
-  - Text field also editable when emoji keyboard is displayed.
-- Chinese Pinyin
-  - Around 8,453 characters collected for pinyin type-in.
-  - Safe Insert make sure indexes will not be out of arrays.
-  - Input ignorable allows users to type in Latin letters.
-  - Full-sized chinese punctuations are supported in keyboard.
-
-## Parameters
 ```swift
-CepheusKeyboard("Email Address", text: $text, isSecure: false, inputMethods: [.english], allowEmojis: false, onSubmit: {
-    print("Email address submitted")
-})
+import SwiftUI
+import Cepheus
+
+struct NoteField: View {
+    @State private var note = ""
+
+    var body: some View {
+        CepheusKeyboard("Note", text: $note, isSecure: false, allowEmojis: true) {
+            // The binding now contains the submitted text.
+        }
+    }
+}
 ```
 
-### titleKey
-`_: LocalizedStringKey` tells users what the text field is.
+The short form `CepheusKeyboard("Note", text: $note)` starts with English on first use and remembers the last selected layout. Turn the Digital Crown to move the cursor. The bottom-left globe menu initially shows only English. Choose another language in **More Languages** to add it to the three most recently used language groups. The bottom-right key opens Emoji. Simplified Chinese, Traditional Chinese and Japanese each open a list of layouts. The picker also provides system input and settings.
 
-### text
-`text: Binding<String>` indicates what the input text is.
+Done submits the draft and Cancel discards it. Enabling Save on Dismiss in `CepheusSettingsView()` saves when the keyboard closes. Rotate the Digital Crown to move the caret. Double-tap Shift for Caps Lock.
 
-### CepheusIsEnabled
-`CepheusIsEnabled: Bool?` could be toggled if you want to force Cepheus keyboard to be used or not.
+Use `CepheusKeyboard("Password", text: $password, isSecure: true)` for a masked field. The eye temporarily reveals the draft. Secure fields disable Emoji, system input and word learning. The caller receives the actual text through the binding.
 
-This value is not recommened to be used in normal usage, since Cepheus will handle if it should be used by itself.
+`CepheusKeyboard.supportsNativeKeyboard()` returns a Bool based on the watch’s display width in points. It estimates device support for the watchOS onscreen keyboard. Language and input context can still affect availability. The check does not switch keyboards.
 
-If this is set to `false`, then Cepheus Keyboard goes into normal `TextField` or `SecureField` from SwiftUI.
+## Input methods
 
-`nil` make Cepheus handle whether it should be used or not.
+The public enum is `CepheusInputMethods`. All layouts are available through the picker.
 
-Default as `nil`.
+| Case | Layout | Example |
+| --- | --- | --- |
+| `.enABC` | English QWERTY | Shift and Caps Lock |
+| `.zhHansPinyin` | Simplified Pinyin | `nihao` → 你好 |
+| `.zhHansWubi` | Wubi 86, including short codes and phrases | `khlg` → 中国 |
+| `.zhHansFlypyShuangpin` | Xiaohe double Pinyin | `vsgo` → 中国 |
+| `.zhHantPinyin` | Traditional Pinyin | `zhongguo` → 中國 |
+| `.zhHantZhuyin` | Zhuyin with optional tone marks | ㄋㄧˇ → 你 |
+| `.zhHantCangjie` | Cangjie roots | 人弓火 (`onf`) → 你 |
+| `.zhHantQuick` | First and last Cangjie roots | 人火 (`of`) → 你 |
+| `.jaKana` | Japanese kana flick keyboard | にほん → 日本 |
+| `.jaRomaji` | Romaji to hiragana, katakana and dictionary kanji | `nihon` → にほん, ニホン, 日本 |
+| `.koDubeolsik` | Two-set Hangul | ㅎㅏㄴㄱㅡㄹ → 한글 |
+| `.frAZERTY` | French AZERTY | é, à, ç |
+| `.deQWERTZ` | German QWERTZ | ä, ö, ü, ß |
+| `.esQWERTY` | Spanish QWERTY | ñ, á, ¿ |
+| `.ruJCUKEN` | Russian ЙЦУКЕН | ё, щ, ъ |
+| `.arArabic` | Arabic, right-to-left editing | مرحبا |
 
-### style
-`style: String` is a vital parameter when you wish to have different ways to use keyboard.
+Type a Pinyin prefix such as `w` to see 我 and 王. Tap a candidate to replace its code. Use the arrows to page. The space key becomes Select and accepts the first visible candidate. The shaded text marks the range this choice replaces. Select each Wubi, Cangjie, Quick or Zhuyin code before entering another. Japanese accepts one reading at a time. Emoji rendering depends on the system font.
 
-- `"field"` is like vanilla SwiftUI `TextField`, pops up in a sheet, displays `prompt` when empty, and shows `input` when there's something.
-- `"link"` is still a sheet while its apprearence depends on `label`.
-- `"page"` is a `NavigationLink` which links to a new page for typing, using `label` as its apprearence.
-- `"field-page"` mixed `"field"`'s appearence and  `"page"`'s interaction, which means it shows as field and navigates to a new page for the keyboard.
-- `direct` shows the keyboard itself directly without any interactions.
+On the kana pad, tap for the centre kana or flick left, up, right or down for the other four kana. For example, flick な left for に, は down for ほ and わ up for ん. Repeated taps cycle the same group. Tap ゛小゜ to cycle small or voiced forms. Use 数, 英 and あ for numbers, Latin letters and kana. During conversion, 次候補 highlights the next suggestion and 確定 commits the highlighted choice or keeps unconverted kana. In French, Spanish and Arabic, open 123, then #+= and the language-specific key for additional letters.
 
-Default as `"field"`.
+## Candidate selection and privacy
 
-Other available value: `"link"``"page"``"field-page"``"direct"`.
+Simplified and Traditional Pinyin and Flypy suggest phrases alongside single characters. For example, enter `nihaoshijie` and select 你好 to continue choosing a word for `shijie`. The keyboard checks up to 24 Pinyin letters or 12 Flypy keys, reusing previous matches on append. The tables are bundled and searched by code.
 
-### dafaultLanguage
-`defaultLanguage: String` is useful when you expected the keyboard to have a specific default language.
+Learning is enabled by default for nonsecure fields. Only explicitly selected Chinese and Japanese candidates and their codes are counted. Each layout has its own ranking. Other languages omit the candidate bar. The editor buffers selections until submission, then saves up to 256 counts in the host app’s local UserDefaults. Cancel discards pending selections. Turning off **Remember frequently used choices** clears learned rankings, recent Emoji and language history. The globe menu then offers English and More Languages without remembering selections. The next keyboard session starts in English.
 
-This determines the default language for the keyboard.
+## Data and tests
 
-Default as `en-qwerty`.
+The project includes generated data, so normal builds require no scripts or network access. To regenerate the tables with Python 3.10+, place the following inputs in one directory and run `python3 Tools/generate.py /path/to/inputs`.
 
-Other available value: `"zh-hans-pinyin"`.
+- [Unicode 18.0 emoji-test.txt](https://www.unicode.org/Public/18.0.0/emoji/emoji-test.txt) supplies the fully qualified sequences.
+- [Unicode 18.0 Unihan.zip](https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip) supplies traditional variants, Mandarin readings and Cangjie codes. The traditional repertoire uses Big5 characters and variants of the original Cepheus Pinyin entries.
+- [Rime wubi86.dict.yaml 0.7](https://github.com/rime/rime-wubi/blob/master/wubi86.dict.yaml) supplies the separate LGPL-3.0 Wubi table. See the bundled [notices](Sources/Cepheus/Resources/Notices) for attribution and licenses.
+- Flypy codes follow the [Xiaohe layout](https://github.com/rime/rime-double-pinyin/blob/master/double_pinyin_flypy.schema.yaml) and use the original Cepheus Pinyin candidates.
 
-### languageDisallowRules
-`languageDisallowRules: String` limits the selections of languages.
+To regenerate the word tables, run `python3 Tools/phrases.py /path/to/inputs` with pypinyin 0.55.0 and the OpenCC CLI installed. Supply [Jieba dict.txt](https://github.com/fxsjy/jieba/blob/master/jieba/dict.txt) and [Mozc dictionary00.txt through dictionary09.txt](https://github.com/google/mozc/tree/master/src/data/dictionary_oss). The generator uses common Chinese words plus a frequency-ranked subset of Jieba, and a cost-ranked subset of Mozc. See the bundled notices for the source licenses.
 
-This changes which type of language can & can’t users select.
+In Xcode, select the Cepheus scheme and an Apple Watch simulator, then run Product → Test.
 
-Default as `"none"`
+## Attribution
 
-Other available values: `"deny-all"``"deny-Latin"``"deny-CJK"``"English-only"`
-
-### allowEmojis
-`allowEmojis: Bool` indicates if emojis are allowed.
-
-Default as `true`
-
-### isSecure
-`isSecure: Bool` indicates if the keyboard is used for typing privacy-sensitive contents.
-
-When set to `true`, the keyboard will goes like `secureField`. `allowEmojis` is ignored and will always not allow emojis.
-
-Default as `false`.
-
-### inputMethods
-`inputMethods: [CepheusInputMethods]` defines what input methods can be used.
-
-There is only two values, `.english` and `.chinesePinyin`.
-
-Default as `CepheusInputMethods.allCases`.
-
-### allowEmojis
-`allowEmojis: Bool` indicates if emojis are allowed.
-
-Default as `true`.
-
-### onSubmit
-`onSubmit: () -> Void` receives actions and will be run when Confirm is pressed.
-
-This acts like `onSubmit` in the native SwiftUI.
-
-Default as `{}`.
-
-
-## Requirements
-### Declarement
-You are responsible for adding one of the following description to your app, where ever it is as long as it could be found.
-
-Just one of them.
-
-> Powered by Cepheus
-
-> Powered by Qastor Cepheus
-
-If Cepheus is unable to be enabled, such as watchOS 9, then this text could be removed.
-
-### About
-`CepheusSettingsView()` could be called simply. We recommend to put this somewhere in the your app settings.
-
-This is optional, which means you could not show this. 
-
-`CepheusCreditView()` is also available if you wanted to call it.
-
-We do not wish you to remove credit from the source code. (*You could remove if you really wanna do that.*)
-
-## Other Available Structures
-### CepheusSettingsView
-`CepheusEnablingToggle: View` is the same view as where the "about" link in the language sheet takes you to.
-
+Please display “Powered by Cepheus” or “Powered by Qastor Cepheus” somewhere accessible in your app. You can also include `CepheusSettingsView()` or `CepheusCreditView()` in settings.
 
 ## Credits
 **ThreeManager785**
